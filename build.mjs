@@ -1,0 +1,211 @@
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, join } from "node:path";
+import { parse } from "yaml";
+import MarkdownIt from "markdown-it";
+
+const markdown = new MarkdownIt().disable("image");
+const escapeHtml = markdown.utils.escapeHtml;
+const fullDate = new Intl.DateTimeFormat("pl", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+
+const shortDate = new Intl.DateTimeFormat("pl", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+function renderVerse(body) {
+  const stanzas = [];
+  let blankLines = 0;
+  for (const line of body.split("\n")) {
+    if (!line.trim()) {
+      blankLines++;
+      continue;
+    }
+    if (!stanzas.length || blankLines) {
+      const extra = stanzas.length ? blankLines - 1 : 0;
+      stanzas.push({ lines: [], extra });
+      blankLines = 0;
+    }
+    stanzas.at(-1).lines.push(`<span>${markdown.renderInline(line)}</span>`);
+  }
+
+  return stanzas
+    .map(({ lines, extra }) => {
+      const gap = extra ? ` style="--extra: ${extra}"` : "";
+      return `<p${gap}>${lines.join("<br>")}</p>`;
+    })
+    .join("\n");
+}
+
+function isCompositionDate(date) {
+  if (typeof date !== "string" || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return false;
+  }
+  return new Date(date).toJSON()?.slice(0, 10) === date;
+}
+
+function readPoem(file) {
+  const slug = basename(file, ".md");
+  try {
+    if (slug === "wszystkie") throw Error("Reserved slug for the poem index");
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw Error("Invalid slug");
+    const source = new TextDecoder("utf-8", { fatal: true })
+      .decode(readFileSync(file))
+      .replace(/\r\n?/g, "\n");
+    const frontMatter = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(source);
+    if (!frontMatter) throw Error("Missing front matter");
+
+    const { title, date } = parse(frontMatter[1]) ?? {};
+    if (typeof title !== "string" || !title.trim())
+      throw Error("Missing title");
+    if (!isCompositionDate(date))
+      throw Error("Invalid date, expected YYYY-MM-DD");
+
+    const html = renderVerse(source.slice(frontMatter[0].length));
+    return { slug, title: title.trim(), date, url: `/poetry/${slug}/`, html };
+  } catch (error) {
+    throw Error(`${file}: ${error.message}`, { cause: error });
+  }
+}
+
+function page(title, url, content) {
+  return `<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+${url ? `<link rel="canonical" href="https://mehow.io${url}">` : '<meta name="robots" content="noindex">'}
+<link rel="icon" type="image/svg+xml" sizes="any" href="/poetry/favicon.svg">
+<link rel="stylesheet" href="/poetry/style.css">
+</head>
+<body>
+${content}
+</body>
+</html>\n`;
+}
+
+function reader(poem, home = false) {
+  if (!poem)
+    return page(
+      "Wiersze",
+      "/poetry/",
+      "<main><h1>Wiersze</h1>Nie ma jeszcze wierszy.</main>",
+    );
+  const title = escapeHtml(poem.title);
+  return page(
+    poem.title,
+    poem.url,
+    `<main>
+<h1>${home ? `<a href="${poem.url}">${title}</a>` : title}</h1>
+${poem.html}
+<time datetime="${poem.date}">${fullDate.format(new Date(poem.date))}</time>
+</main>
+${navigation("Jeszcze jeden")}`,
+  );
+}
+
+function navigation(label) {
+  return `<nav aria-label="Wiersze">
+  <a href="/poetry/wszystkie/">Spis treści</a>
+  <div class="shuffle"><button hidden>${label}</button></div>
+</nav>
+<script type="module" src="/poetry/reader.js"></script>`;
+}
+
+function missingPoem() {
+  return page(
+    "404",
+    null,
+    `<main>
+<h1>404</h1>
+${renderVerse("Nie ma tu wiersza.\nA przecież właśnie czytasz\njego trzeci wers.")}
+</main>
+${navigation("Jakiś inny")}`,
+  );
+}
+
+function contents(newestFirst) {
+  const years = Map.groupBy(newestFirst, (poem) => poem.date.slice(0, 4));
+  const sections = [];
+  for (const [year, poems] of years) {
+    const links = poems.map(
+      ({ title, url, date }) =>
+        `<a href="${url}">${escapeHtml(title)}<time datetime="${date}">${shortDate.format(new Date(date))}</time></a>`,
+    );
+    sections.push(`<section><h2>${year}</h2>${links.join("\n")}</section>`);
+  }
+  return page(
+    "Spis treści",
+    "/poetry/wszystkie/",
+    `<main class="index">
+<h1>Spis treści</h1>
+${sections.join("\n")}
+</main>
+<nav aria-label="Wiersze">
+  <a href="/poetry/">Najnowszy wiersz</a>
+</nav>`,
+  );
+}
+
+function copyFonts(output) {
+  const fonts = join(
+    import.meta.dirname,
+    "node_modules/@fontsource/source-serif-4",
+  );
+  for (const subset of ["latin", "latin-ext"]) {
+    for (const style of ["normal", "italic"]) {
+      const file = `source-serif-4-${subset}-400-${style}.woff2`;
+      copyFileSync(
+        join(fonts, "files", file),
+        join(output, `${subset}-${style}.woff2`),
+      );
+    }
+  }
+  copyFileSync(join(fonts, "LICENSE"), join(output, "font-LICENSE.txt"));
+}
+
+export function build(source = "poems", output = "dist/poetry") {
+  const poems = readdirSync(source)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => readPoem(join(source, name)))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  rmSync(output, { recursive: true, force: true });
+  cpSync(join(import.meta.dirname, "public"), output, { recursive: true });
+  copyFonts(output);
+  for (const license of ["LICENSE-CODE.md", "LICENSE-CONTENT.md"]) {
+    copyFileSync(join(import.meta.dirname, license), join(output, license));
+  }
+
+  function writePage(slug, html) {
+    const directory = join(output, slug);
+    mkdirSync(directory);
+    writeFileSync(join(directory, "index.html"), html);
+  }
+
+  for (const poem of poems) writePage(poem.slug, reader(poem));
+  writeFileSync(join(output, "index.html"), reader(poems.at(-1), true));
+  writeFileSync(join(output, "404.html"), missingPoem());
+  writePage("wszystkie", contents(poems.toReversed()));
+
+  const urls = poems.map((poem) => poem.url);
+  writeFileSync(
+    join(output, "urls.js"),
+    `export default ${JSON.stringify(urls)}\n`,
+  );
+}
+
+if (import.meta.main) build();
