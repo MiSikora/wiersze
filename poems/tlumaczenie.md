@@ -12,8 +12,9 @@ Wracamy do taty. Do tego, jaki był.
 Trudno dobrze,
 łatwo długo.
 
-Tylko raz na parkingu
-zatrzymałaś się o krok bliżej
+Tylko raz,
+wtedy na parkingu.
+Zatrzymałaś się o krok bliżej
 i powiedziałaś:
 „I love my son”.
 
