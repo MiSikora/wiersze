@@ -209,8 +209,9 @@ function contents(newestFirst) {
 ${sections.join("\n")}
 </main>
 <nav aria-label="Wiersze">
-  <a href="/wiersze/">Najnowszy wiersz</a>
-</nav>`,
+  <a href="/wiersze/">Do tomiku</a>
+</nav>
+<script type="module" src="/wiersze/reader.js"></script>`,
   );
 }
 

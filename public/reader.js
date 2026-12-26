@@ -6,6 +6,7 @@ const otherPoems = urls.filter((url) => url !== current);
 const shuffle = document.querySelector("nav button");
 const readKey = "poetry:read";
 const roundKey = "poetry:round";
+const bookmarkKey = "poetry:bookmark";
 
 function load(key, fallback = []) {
   try {
@@ -59,10 +60,28 @@ function nextCandidates() {
   return otherPoems;
 }
 
-if (current) window.addEventListener("pageshow", updateButton);
-shuffle.hidden = otherPoems.length === 0;
-shuffle.addEventListener("click", () => {
-  const candidates = nextCandidates();
-  const index = Math.floor(Math.random() * candidates.length);
-  location.assign(candidates[index]);
-});
+function updateBookmark() {
+  try {
+    if (shuffle) {
+      localStorage.setItem(bookmarkKey, current);
+    } else {
+      const last = localStorage.getItem(bookmarkKey);
+      document.querySelector("nav a").href = urls.includes(last)
+        ? last
+        : "/wiersze/";
+    }
+  } catch {
+    // The static link opens the newest poem.
+  }
+}
+
+if (current) window.addEventListener("pageshow", updateBookmark);
+if (shuffle) {
+  if (current) window.addEventListener("pageshow", updateButton);
+  shuffle.hidden = otherPoems.length === 0;
+  shuffle.addEventListener("click", () => {
+    const candidates = nextCandidates();
+    const index = Math.floor(Math.random() * candidates.length);
+    location.assign(candidates[index]);
+  });
+}
