@@ -9,6 +9,15 @@ for (const style of ["normal", "italic"]) {
   }
 }
 
+export function columnWidth(lines) {
+  const ctx = createCanvas(1, 1).getContext("2d");
+  ctx.font = "100px normallatin, normallatin-ext";
+  let widest = 0;
+  for (const line of lines)
+    widest = Math.max(widest, ctx.measureText(line).width);
+  return Math.ceil(widest / 100 + 0.25);
+}
+
 export function previewCard(title, lines, date) {
   const canvas = createCanvas(1200, 630);
   const ctx = canvas.getContext("2d");

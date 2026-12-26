@@ -25,7 +25,7 @@
 :root {
   --accent: #953b1e;
   --muted: #716861;
-  --column: min(33rem, 88vw);
+  --column: min(clamp(18rem, var(--verse-width), 33rem), 88vw);
   --bottom: env(safe-area-inset-bottom, 0px);
   color: #231f1c;
   background: white;
@@ -34,7 +34,6 @@
     Georgia,
     serif;
   scrollbar-gutter: stable;
-  scroll-padding-top: 3.5rem;
 }
 body {
   display: flex;
@@ -74,6 +73,7 @@ h1 {
   text-wrap: balance;
 }
 main:not(.index) h1 {
+  width: min(33rem, 44vw + 50%);
   min-height: 1lh;
   position: relative;
   margin-bottom: 1.7em;
@@ -106,54 +106,28 @@ main > time {
   font-style: italic;
   margin-top: 1.65rem;
 }
-nav a,
 section time {
   font: 13px system-ui;
   color: var(--muted);
 }
 nav {
-  margin-top: auto;
+  width: var(--column);
+  margin: auto auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  padding-bottom: calc(0.65rem + var(--bottom));
 }
 nav a {
-  position: fixed;
-  top: 0;
-  right: 6vw;
   display: grid;
   align-items: center;
   min-height: 2.5rem;
-  padding: 0.5rem 0;
-}
-nav a::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: 3.5rem;
-  background: linear-gradient(white 85%, transparent);
-  pointer-events: none;
-  z-index: -1;
-}
-.shuffle {
-  display: flex;
-  justify-content: center;
-  padding-bottom: calc(0.65rem + var(--bottom));
-}
-.shuffle:has(button[hidden]) {
-  display: none;
-}
-button::before,
-button::after {
-  content: "";
-  display: inline-block;
-  vertical-align: middle;
-  width: 1.8em;
-  height: 1px;
-  margin-inline: 0.75em;
-  background: currentColor;
+  color: var(--muted);
 }
 button {
   color: var(--accent);
   font: inherit;
-  font-size: 0.9rem;
   cursor: pointer;
   background: none;
   border: none;
@@ -183,7 +157,7 @@ section time {
   main:not(.index) h1 {
     min-height: 2lh;
   }
-  button {
+  nav {
     font-size: 0.84rem;
   }
 }

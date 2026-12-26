@@ -1,4 +1,5 @@
 import {
+  appendFileSync,
   copyFileSync,
   cpSync,
   mkdirSync,
@@ -9,7 +10,7 @@ import {
 } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "yaml";
-import { previewCard } from "./card.mjs";
+import { previewCard, columnWidth } from "./card.mjs";
 import MarkdownIt from "markdown-it";
 
 const markdown = new MarkdownIt().disable("image");
@@ -77,18 +78,23 @@ function readPoem(file, includeDrafts) {
 
     const body = source.slice(frontMatter[0].length);
     const html = renderVerse(body);
-    const excerpt = body
-      .trim()
-      .split(/\n\s*\n/, 1)[0]
+    const lines = body
+      .trimEnd()
       .split("\n")
-      .slice(0, 4)
       .map((line) =>
         markdown
           .parseInline(line, {})[0]
           .children.map((token) => token.content)
           .join("")
-          .trim(),
+          .trimEnd(),
       );
+    const excerpt = lines
+      .join("\n")
+      .trim()
+      .split("\n\n", 1)[0]
+      .split("\n")
+      .slice(0, 4)
+      .map((line) => line.trim());
     return {
       slug,
       draft,
@@ -96,6 +102,7 @@ function readPoem(file, includeDrafts) {
       date,
       url: `/wiersze/${slug}/`,
       html,
+      lines,
       excerpt,
     };
   } catch (error) {
@@ -167,7 +174,7 @@ ${navigation("Jeszcze jeden")}`,
 function navigation(label) {
   return `<nav aria-label="Wiersze">
   <a href="/wiersze/wszystkie/">Spis treści</a>
-  <div class="shuffle"><button hidden>${label}</button></div>
+  <button hidden>${label}</button>
 </nav>
 <script type="module" src="/wiersze/reader.js"></script>`;
 }
@@ -239,6 +246,11 @@ export function build(
   rmSync(output, { recursive: true, force: true });
   cpSync(join(import.meta.dirname, "public"), output, { recursive: true });
   copyFonts(output);
+  const width = columnWidth(poems.flatMap((poem) => poem.lines));
+  appendFileSync(
+    join(output, "style.css"),
+    `:root { --verse-width: ${width}rem; }\n`,
+  );
   for (const license of ["LICENSE-CODE.md", "LICENSE-CONTENT.md"]) {
     copyFileSync(join(import.meta.dirname, license), join(output, license));
   }
