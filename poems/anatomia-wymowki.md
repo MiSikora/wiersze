@@ -4,7 +4,7 @@ date: 2026-08-26
 ---
 
 Najpierw kamyk w bucie, potem cały głaz.
-„Miałam zrobić — tak mi uciekł czas.”
+„Miałam zrobić — tak uciekł mi czas.”
 
 Spęczniała jak wzgórze, wyrosła w górę.
 „Padł internet — nie mogę wejść w chmurę.”
@@ -18,8 +18,8 @@ Już cała planeta, kula olbrzymia.
 Spuchła niczym Słońce, aż parzy, aż lśni.
 „Wiesz, jeszcze siłka na karku — tak zeszły mi dni.”
 
-Cała galaktyka, sto miliardów gwiazd.
-„Miałam wczoraj taką wenę — a dziś już zapał zgasł.”
+Jak cała galaktyka, miliardy gwiazd.
+„Wczoraj miałam wielką wenę — do rana zapał zgasł.”
 
 Wymówka sięgnęła Wszechświata krańca.
 Droga koleżanka, lecz tania franca.
