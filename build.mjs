@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "yaml";
+import { previewCard } from "./card.mjs";
 import MarkdownIt from "markdown-it";
 
 const markdown = new MarkdownIt().disable("image");
@@ -72,14 +73,51 @@ function readPoem(file) {
     if (!isCompositionDate(date))
       throw Error("Invalid date, expected YYYY-MM-DD");
 
-    const html = renderVerse(source.slice(frontMatter[0].length));
-    return { slug, title: title.trim(), date, url: `/poetry/${slug}/`, html };
+    const body = source.slice(frontMatter[0].length);
+    const html = renderVerse(body);
+    const excerpt = body
+      .trim()
+      .split(/\n\s*\n/, 1)[0]
+      .split("\n")
+      .slice(0, 4)
+      .map((line) =>
+        markdown
+          .parseInline(line, {})[0]
+          .children.map((token) => token.content)
+          .join("")
+          .trim(),
+      );
+    return {
+      slug,
+      title: title.trim(),
+      date,
+      url: `/poetry/${slug}/`,
+      html,
+      excerpt,
+    };
   } catch (error) {
     throw Error(`${file}: ${error.message}`, { cause: error });
   }
 }
 
-function page(title, url, content) {
+function previewTags(poem) {
+  const url = `https://mehow.io${poem.url}`;
+  const title = escapeHtml(poem.title);
+  const description = escapeHtml(poem.excerpt.join(" "));
+  return `<meta name="description" content="${description}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${url}preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${title} — ${description}">
+<meta name="twitter:card" content="summary_large_image">`;
+}
+
+function page(title, url, content, metadata = "") {
   return `<!doctype html>
 <html lang="pl">
 <head>
@@ -87,6 +125,7 @@ function page(title, url, content) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 ${url ? `<link rel="canonical" href="https://mehow.io${url}">` : '<meta name="robots" content="noindex">'}
+${metadata}
 <link rel="icon" type="image/svg+xml" sizes="any" href="/poetry/favicon.svg">
 <link rel="stylesheet" href="/poetry/style.css">
 </head>
@@ -113,6 +152,7 @@ ${poem.html}
 <time datetime="${poem.date}">${fullDate.format(new Date(poem.date))}</time>
 </main>
 ${navigation("Jeszcze jeden")}`,
+    previewTags(poem),
   );
 }
 
@@ -196,7 +236,14 @@ export function build(source = "poems", output = "dist/poetry") {
     writeFileSync(join(directory, "index.html"), html);
   }
 
-  for (const poem of poems) writePage(poem.slug, reader(poem));
+  for (const poem of poems) {
+    writePage(poem.slug, reader(poem));
+    const date = fullDate.format(new Date(poem.date));
+    writeFileSync(
+      join(output, poem.slug, "preview.png"),
+      previewCard(poem.title, poem.excerpt, date),
+    );
+  }
   writeFileSync(join(output, "index.html"), reader(poems.at(-1), true));
   writeFileSync(join(output, "404.html"), missingPoem());
   writePage("wszystkie", contents(poems.toReversed()));

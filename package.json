@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource/source-serif-4": "^6.0.0",
+    "@napi-rs/canvas": "^1.2.1",
     "markdown-it": "^15.2.1",
     "yaml": "^2.9.1"
   },
