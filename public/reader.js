@@ -3,33 +3,60 @@ import urls from "./urls.js";
 const canonical = document.querySelector("link[rel=canonical]");
 const current = canonical ? new URL(canonical.href).pathname : null;
 const otherPoems = urls.filter((url) => url !== current);
-const storageKey = "poetry:read";
 const shuffle = document.querySelector("nav button");
+const readKey = "poetry:read";
+const roundKey = "poetry:round";
 
-function rememberCurrentPoem() {
-  const seen = new Set(current ? [current] : []);
+function load(key, fallback = []) {
   try {
-    const saved = localStorage.getItem(storageKey) || "[]";
-    for (const url of JSON.parse(saved)) seen.add(url);
-    localStorage.setItem(storageKey, JSON.stringify([...seen]));
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(saved)) return new Set(saved);
   } catch {
-    // Without storage, only the current poem is excluded.
+    // Storage may be unavailable.
   }
-  return seen;
+  return new Set(fallback);
+}
+
+function save(key, poems) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...poems]));
+  } catch {
+    // Random navigation still works without storage.
+  }
+}
+
+function readingHistory() {
+  const read = load(readKey);
+  const round = load(roundKey, read);
+  if (current) {
+    read.add(current);
+    round.add(current);
+  }
+  return { read, round };
+}
+
+function updateButton() {
+  const { read, round } = readingHistory();
+  save(readKey, read);
+  save(roundKey, round);
+  shuffle.textContent = urls.every((url) => round.has(url))
+    ? "Jeszcze raz"
+    : "Jeszcze jeden";
 }
 
 function nextCandidates() {
-  const seen = rememberCurrentPoem();
-  const unread = otherPoems.filter((url) => !seen.has(url));
-  if (unread.length) return unread;
+  const { read, round } = readingHistory();
+  const newPoems = otherPoems.filter((url) => !read.has(url));
+  if (newPoems.length) return newPoems;
 
-  try {
-    localStorage.removeItem(storageKey);
-  } catch {}
+  const remaining = otherPoems.filter((url) => !round.has(url));
+  if (remaining.length) return remaining;
+
+  save(roundKey, []);
   return otherPoems;
 }
 
-if (current) window.addEventListener("pageshow", rememberCurrentPoem);
+if (current) window.addEventListener("pageshow", updateButton);
 shuffle.hidden = otherPoems.length === 0;
 shuffle.addEventListener("click", () => {
   const candidates = nextCandidates();
