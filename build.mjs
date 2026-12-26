@@ -184,7 +184,7 @@ function contents(newestFirst) {
   for (const [year, poems] of years) {
     const links = poems.map(
       ({ title, url, date }) =>
-        `<a href="${url}">${escapeHtml(title)}<time datetime="${date}">${shortDate.format(new Date(date))}</time></a>`,
+        `<a href="${url}"><span>${escapeHtml(title)}</span><time datetime="${date}">${shortDate.format(new Date(date))}</time></a>`,
     );
     sections.push(`<section><h2>${year}</h2>${links.join("\n")}</section>`);
   }
