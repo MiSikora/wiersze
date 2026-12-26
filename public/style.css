@@ -25,7 +25,7 @@
 :root {
   --accent: #953b1e;
   --muted: #716861;
-  --column: min(29rem, 88vw);
+  --column: min(33rem, 88vw);
   --bottom: env(safe-area-inset-bottom, 0px);
   color: #231f1c;
   background: white;
@@ -35,16 +35,18 @@
     serif;
   scrollbar-gutter: stable;
   scroll-padding-top: 3.5rem;
-  scroll-padding-bottom: calc(5rem + var(--bottom));
 }
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   margin: 0;
   overflow-wrap: anywhere;
 }
 main {
   width: var(--column);
-  margin: auto;
-  padding: clamp(3.75rem, 11svh, 7rem) 0 calc(6rem + var(--bottom));
+  margin: 0 auto;
+  padding: clamp(3.75rem, 11svh, 7rem) 0 2rem;
 }
 a {
   color: inherit;
@@ -108,27 +110,31 @@ section time {
   font: 13px system-ui;
   color: var(--muted);
 }
-nav,
-.shuffle {
-  position: fixed;
-  display: flex;
-}
 nav {
-  inset: 0 0 auto;
-  justify-content: flex-end;
-  padding: 0.5rem 6vw;
-  background: linear-gradient(white 85%, transparent);
+  margin-top: auto;
 }
 nav a {
+  position: fixed;
+  top: 0;
+  right: 6vw;
   display: grid;
   align-items: center;
   min-height: 2.5rem;
+  padding: 0.5rem 0;
+}
+nav a::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3.5rem;
+  background: linear-gradient(white 85%, transparent);
+  pointer-events: none;
+  z-index: -1;
 }
 .shuffle {
-  inset: auto 0 0;
+  display: flex;
   justify-content: center;
-  padding: 1.35rem 0 calc(0.65rem + var(--bottom));
-  background: linear-gradient(transparent, white 22%);
+  padding-bottom: calc(0.65rem + var(--bottom));
 }
 .shuffle:has(button[hidden]) {
   display: none;
