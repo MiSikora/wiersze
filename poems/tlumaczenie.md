@@ -20,6 +20,8 @@ i powiedziałaś:
 
 Przytulam cię na pożegnanie.
 Tyle się nauczyłem.
-Kiedy zaczniesz słabnąć, nie będę miał czym podjechać.
+
+Kiedy zaczniesz słabnąć,
+nie będę miał czym podjechać.
 
 Nadal ćwiczę.
