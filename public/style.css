@@ -28,7 +28,7 @@
   --column: min(clamp(18rem, var(--verse-width), 33rem), 88vw);
   --bottom: env(safe-area-inset-bottom, 0px);
   color: #231f1c;
-  background: white;
+  background: #fcfbf8;
   font:
     clamp(18px, 1.55vw, 21px)/1.52 "Source Serif 4",
     Georgia,
