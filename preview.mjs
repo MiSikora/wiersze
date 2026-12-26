@@ -4,7 +4,7 @@ import serve from "serve-handler";
 import { build } from "./build.mjs";
 
 export function preview(source, root, port = 0) {
-  const site = root + "/poetry";
+  const site = root + "/wiersze";
   build(source, site);
   // serve-handler looks for error pages at the server root.
   copyFileSync(site + "/404.html", root + "/404.html");
@@ -19,5 +19,5 @@ export function preview(source, root, port = 0) {
 
 if (import.meta.main) {
   const server = preview("poems", ".preview", 4173);
-  server.on("listening", () => console.log("http://127.0.0.1:4173/poetry/"));
+  server.on("listening", () => console.log("http://127.0.0.1:4173/wiersze/"));
 }

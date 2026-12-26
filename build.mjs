@@ -67,7 +67,9 @@ function readPoem(file) {
     const frontMatter = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(source);
     if (!frontMatter) throw Error("Missing front matter");
 
-    const { title, date } = parse(frontMatter[1]) ?? {};
+    const { title, date, draft = false } = parse(frontMatter[1]) ?? {};
+    if (typeof draft !== "boolean") throw Error("draft must be true or false");
+    if (draft) return null;
     if (typeof title !== "string" || !title.trim())
       throw Error("Missing title");
     if (!isCompositionDate(date))
@@ -91,7 +93,7 @@ function readPoem(file) {
       slug,
       title: title.trim(),
       date,
-      url: `/poetry/${slug}/`,
+      url: `/wiersze/${slug}/`,
       html,
       excerpt,
     };
@@ -126,8 +128,8 @@ function page(title, url, content, metadata = "") {
 <title>${escapeHtml(title)}</title>
 ${url ? `<link rel="canonical" href="https://mehow.io${url}">` : '<meta name="robots" content="noindex">'}
 ${metadata}
-<link rel="icon" type="image/svg+xml" sizes="any" href="/poetry/favicon.svg">
-<link rel="stylesheet" href="/poetry/style.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/wiersze/favicon.svg">
+<link rel="stylesheet" href="/wiersze/style.css">
 </head>
 <body>
 ${content}
@@ -139,7 +141,7 @@ function reader(poem, home = false) {
   if (!poem)
     return page(
       "Wiersze",
-      "/poetry/",
+      "/wiersze/",
       "<main><h1>Wiersze</h1>Nie ma jeszcze wierszy.</main>",
     );
   const title = escapeHtml(poem.title);
@@ -158,10 +160,10 @@ ${navigation("Jeszcze jeden")}`,
 
 function navigation(label) {
   return `<nav aria-label="Wiersze">
-  <a href="/poetry/wszystkie/">Spis treści</a>
+  <a href="/wiersze/wszystkie/">Spis treści</a>
   <div class="shuffle"><button hidden>${label}</button></div>
 </nav>
-<script type="module" src="/poetry/reader.js"></script>`;
+<script type="module" src="/wiersze/reader.js"></script>`;
 }
 
 function missingPoem() {
@@ -188,13 +190,13 @@ function contents(newestFirst) {
   }
   return page(
     "Spis treści",
-    "/poetry/wszystkie/",
+    "/wiersze/wszystkie/",
     `<main class="index">
 <h1>Spis treści</h1>
 ${sections.join("\n")}
 </main>
 <nav aria-label="Wiersze">
-  <a href="/poetry/">Najnowszy wiersz</a>
+  <a href="/wiersze/">Najnowszy wiersz</a>
 </nav>`,
   );
 }
@@ -216,11 +218,12 @@ function copyFonts(output) {
   copyFileSync(join(fonts, "LICENSE"), join(output, "font-LICENSE.txt"));
 }
 
-export function build(source = "poems", output = "dist/poetry") {
+export function build(source = "poems", output = "dist/wiersze") {
   const poems = readdirSync(source)
     .filter((name) => name.endsWith(".md"))
     .sort()
     .map((name) => readPoem(join(source, name)))
+    .filter(Boolean)
     .sort((a, b) => a.date.localeCompare(b.date));
 
   rmSync(output, { recursive: true, force: true });

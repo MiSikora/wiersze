@@ -1,4 +1,4 @@
-name: Poetry
+name: Wiersze
 on:
   pull_request:
   push:
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push'
         with:
-          path: dist/poetry/
+          path: dist/wiersze/
 
   publish:
     runs-on: ubuntu-latest
@@ -36,7 +36,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    concurrency: poetry-pages
+    concurrency: wiersze-pages
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5

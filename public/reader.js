@@ -10,7 +10,10 @@ const roundKey = "poetry:round";
 function load(key, fallback = []) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    if (Array.isArray(saved)) return new Set(saved);
+    if (Array.isArray(saved))
+      return new Set(
+        saved.map((url) => url.replace(/^\/poetry\//, "/wiersze/")),
+      );
   } catch {
     // Storage may be unavailable.
   }
