@@ -5,7 +5,7 @@ import { build } from "./build.mjs";
 
 export function preview(source, root, port = 0) {
   const site = root + "/wiersze";
-  build(source, site);
+  build(source, site, { includeDrafts: true });
   // serve-handler looks for error pages at the server root.
   copyFileSync(site + "/404.html", root + "/404.html");
   return createServer((request, response) =>

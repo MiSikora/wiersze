@@ -56,7 +56,7 @@ function isCompositionDate(date) {
   return new Date(date).toJSON()?.slice(0, 10) === date;
 }
 
-function readPoem(file) {
+function readPoem(file, includeDrafts) {
   const slug = basename(file, ".md");
   try {
     if (slug === "wszystkie") throw Error("Reserved slug for the poem index");
@@ -69,7 +69,7 @@ function readPoem(file) {
 
     const { title, date, draft = false } = parse(frontMatter[1]) ?? {};
     if (typeof draft !== "boolean") throw Error("draft must be true or false");
-    if (draft) return null;
+    if (draft && !includeDrafts) return null;
     if (typeof title !== "string" || !title.trim())
       throw Error("Missing title");
     if (!isCompositionDate(date))
@@ -91,6 +91,7 @@ function readPoem(file) {
       );
     return {
       slug,
+      draft,
       title: title.trim(),
       date,
       url: `/wiersze/${slug}/`,
@@ -137,6 +138,11 @@ ${content}
 </html>\n`;
 }
 
+function poemDate({ date, draft }, format) {
+  const label = format.format(new Date(date));
+  return `<time datetime="${date}">${label}${draft ? " · szkic" : ""}</time>`;
+}
+
 function reader(poem, home = false) {
   if (!poem)
     return page(
@@ -151,7 +157,7 @@ function reader(poem, home = false) {
     `<main>
 <h1>${home ? `<a href="${poem.url}">${title}</a>` : title}</h1>
 ${poem.html}
-<time datetime="${poem.date}">${fullDate.format(new Date(poem.date))}</time>
+${poemDate(poem, fullDate)}
 </main>
 ${navigation("Jeszcze jeden")}`,
     previewTags(poem),
@@ -183,8 +189,8 @@ function contents(newestFirst) {
   const sections = [];
   for (const [year, poems] of years) {
     const links = poems.map(
-      ({ title, url, date }) =>
-        `<a href="${url}"><span>${escapeHtml(title)}</span><time datetime="${date}">${shortDate.format(new Date(date))}</time></a>`,
+      (poem) =>
+        `<a href="${poem.url}"><span>${escapeHtml(poem.title)}</span>${poemDate(poem, shortDate)}</a>`,
     );
     sections.push(`<section><h2>${year}</h2>${links.join("\n")}</section>`);
   }
@@ -218,11 +224,15 @@ function copyFonts(output) {
   copyFileSync(join(fonts, "LICENSE"), join(output, "font-LICENSE.txt"));
 }
 
-export function build(source = "poems", output = "dist/wiersze") {
+export function build(
+  source = "poems",
+  output = "dist/wiersze",
+  { includeDrafts = false } = {},
+) {
   const poems = readdirSync(source)
     .filter((name) => name.endsWith(".md"))
     .sort()
-    .map((name) => readPoem(join(source, name)))
+    .map((name) => readPoem(join(source, name), includeDrafts))
     .filter(Boolean)
     .sort((a, b) => a.date.localeCompare(b.date));
 

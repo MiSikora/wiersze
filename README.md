@@ -18,7 +18,7 @@ Drugi wers
 Następna strofa
 ```
 
-Add `draft: true` to the front matter to exclude a poem from the site and local preview. Remove it or set `draft: false` to publish. Drafts pushed to this public repository remain readable on GitHub.
+Add `draft: true` to the front matter to show a poem as `szkic` in `npm run preview` and exclude it from `npm run build`. Remove it or set `draft: false` to publish. Drafts pushed to this public repository remain readable on GitHub.
 
 The homepage shows the most recently written poem. Ties go to the last slug in alphabetical order.
 
