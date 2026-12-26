@@ -140,7 +140,7 @@ ${content}
 
 function poemDate({ date, draft }, format) {
   const label = format.format(new Date(date));
-  return `<time datetime="${date}">${label}${draft ? " · szkic" : ""}</time>`;
+  return `<time datetime="${date}">${draft ? "szkic · " : ""}${label}</time>`;
 }
 
 function reader(poem, home = false) {

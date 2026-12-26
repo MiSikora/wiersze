@@ -31,7 +31,7 @@ npm ci
 npm run preview
 ```
 
-The [local preview](http://127.0.0.1:4173/wiersze/) rebuilds on startup.
+The [local preview](http://127.0.0.1:4173/wiersze/) rebuilds on startup and whenever Markdown files in `poems/` change. Refresh the browser to see the changes.
 
 ## Licenses
 
