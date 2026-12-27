@@ -1,6 +1,7 @@
 import { copyFileSync, watch } from "node:fs";
 import { createServer } from "node:http";
 import serve from "serve-handler";
+import { previewLink } from "./preview-link.mjs";
 import { build } from "./build.mjs";
 
 export function preview(source, root, port = 0) {
@@ -15,6 +16,7 @@ export function preview(source, root, port = 0) {
   const server = createServer((request, response) =>
     serve(request, response, {
       public: root,
+      redirects: [{ source: "/", destination: "/wiersze/", type: 302 }],
       trailingSlash: true,
       directoryListing: false,
     }),
@@ -29,6 +31,7 @@ export function preview(source, root, port = 0) {
         rebuild();
       } catch (error) {
         console.error(error.message);
+        server.emit("previewError");
       }
     }, 100);
   });
@@ -41,5 +44,8 @@ export function preview(source, root, port = 0) {
 
 if (import.meta.main) {
   const server = preview("poems", ".preview", 4173);
-  server.on("listening", () => console.log("http://127.0.0.1:4173/wiersze/"));
+  server.on("listening", () => {
+    const url = `http://127.0.0.1:${server.address().port}/wiersze/`;
+    server.on("previewError", previewLink(url));
+  });
 }
