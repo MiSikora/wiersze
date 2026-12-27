@@ -1,37 +1,37 @@
 # Tomik
 
-A static collection of Polish poems at [mehow.io/wiersze](https://mehow.io/wiersze/).
+Polish poems at [mehow.io/wiersze](https://mehow.io/wiersze/).
 
-## Poems
+## Preview
 
-Each UTF-8 manuscript in `poems/<slug>.md` gets a permanent URL at `/wiersze/<slug>/`. Use lowercase ASCII letters, digits and single hyphens between words. `wszystkie` is reserved for the table of contents.
-
-```markdown
----
-title: "Tytuł"
-date: 2026-03-08
----
-
-Pierwszy wers
-Drugi wers
-
-Następna strofa
-```
-
-Add `draft: true` to the front matter to show a poem as `szkic` in `npm run preview` and exclude it from `npm run build`. Remove it or set `draft: false` to publish. Drafts pushed to this public repository remain readable on GitHub.
-
-The homepage shows the most recently written poem. Ties go to the last slug in alphabetical order.
-
-The renderer preserves line breaks, indentation and blank lines between stanzas. It supports inline Markdown and escapes raw HTML. Prettier skips `poems/`.
-
-## Development
+Use Node.js 24 or later.
 
 ```sh
 npm ci
 npm run preview
 ```
 
-The [local preview](http://127.0.0.1:4173/wiersze/) rebuilds on startup and whenever Markdown files in `poems/` change. Refresh the browser to see the changes.
+Open the [local preview](http://127.0.0.1:4173/wiersze/). Refresh after editing a poem.
+
+## Poems
+
+Create `poems/<slug>.md` using lowercase ASCII letters, digits and single hyphens. The slug becomes part of the URL. `wszystkie` is reserved for the index.
+
+```markdown
+---
+title: "Last Tram"
+date: 2026-03-08
+---
+
+The last tram leaves.
+A paper cup rolls
+
+all the way to my stop.
+```
+
+Add `draft: true` above the closing `---` to keep a poem off the site. Drafts pushed to GitHub are still public.
+
+To publish, remove `draft: true` and push to `trunk`. The newest poem by date appears on the homepage.
 
 ## Licenses
 
