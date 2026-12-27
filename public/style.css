@@ -35,6 +35,15 @@
     serif;
   scrollbar-gutter: stable;
 }
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --accent: #efa47e;
+    --muted: #afa399;
+    color: #e8dfd1;
+    background: #1b1918;
+  }
+}
 body {
   display: flex;
   flex-direction: column;
