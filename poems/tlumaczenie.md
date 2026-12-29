@@ -1,7 +1,6 @@
 ---
 title: "Tłumaczenie"
-date: 2026-12-26
-draft: true
+date: 2026-12-29
 ---
 
 Nie mam prawa jazdy, więc rzadziej bywam.
