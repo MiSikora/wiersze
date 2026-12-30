@@ -1,3 +1,4 @@
+import { hash } from "node:crypto";
 import {
   appendFileSync,
   copyFileSync,
@@ -8,7 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { parse } from "yaml";
 import { previewCard, columnWidth } from "./card.mjs";
 import MarkdownIt from "markdown-it";
@@ -127,7 +128,7 @@ function previewTags(poem) {
 <meta name="twitter:card" content="summary_large_image">`;
 }
 
-function page(title, url, content, metadata = "") {
+function page(assets, title, url, content, metadata = "") {
   return `<!doctype html>
 <html lang="pl">
 <head>
@@ -137,7 +138,7 @@ function page(title, url, content, metadata = "") {
 ${url ? `<link rel="canonical" href="https://mehow.io${url}">` : '<meta name="robots" content="noindex">'}
 ${metadata}
 <link rel="icon" type="image/svg+xml" sizes="any" href="/wiersze/favicon.svg">
-<link rel="stylesheet" href="/wiersze/style.css">
+<link rel="stylesheet" href="/wiersze/${assets.style}">
 </head>
 <body>
 ${content}
@@ -150,15 +151,17 @@ function poemDate({ date, draft }, format) {
   return `<time datetime="${date}">${draft ? "szkic · " : ""}${label}</time>`;
 }
 
-function reader(poem, home = false) {
+function reader(assets, poem, home = false) {
   if (!poem)
     return page(
+      assets,
       "Wiersze",
       "/wiersze/",
       "<main><h1>Wiersze</h1>Nie ma jeszcze wierszy.</main>",
     );
   const title = escapeHtml(poem.title);
   return page(
+    assets,
     poem.title,
     poem.url,
     `<main>
@@ -166,32 +169,33 @@ function reader(poem, home = false) {
 ${poem.html}
 ${poemDate(poem, fullDate)}
 </main>
-${navigation("Jeszcze jeden")}`,
+${navigation(assets, "Jeszcze jeden")}`,
     previewTags(poem),
   );
 }
 
-function navigation(label) {
+function navigation(assets, label) {
   return `<nav aria-label="Wiersze">
   <a href="/wiersze/wszystkie/">Spis treści</a>
   <button hidden>${label}</button>
 </nav>
-<script type="module" src="/wiersze/reader.js"></script>`;
+<script type="module" src="/wiersze/${assets.reader}"></script>`;
 }
 
-function missingPoem() {
+function missingPoem(assets) {
   return page(
+    assets,
     "404",
     null,
     `<main>
 <h1>404</h1>
 ${renderVerse("Nie ma tu wiersza.\nA przecież właśnie czytasz\njego trzeci wers.")}
 </main>
-${navigation("Jakiś inny")}`,
+${navigation(assets, "Jakiś inny")}`,
   );
 }
 
-function contents(newestFirst) {
+function contents(assets, newestFirst) {
   const years = Map.groupBy(newestFirst, (poem) => poem.date.slice(0, 4));
   const sections = [];
   for (const [year, poems] of years) {
@@ -202,6 +206,7 @@ function contents(newestFirst) {
     sections.push(`<section><h2>${year}</h2>${links.join("\n")}</section>`);
   }
   return page(
+    assets,
     "Spis treści",
     "/wiersze/wszystkie/",
     `<main class="index">
@@ -211,7 +216,7 @@ ${sections.join("\n")}
 <nav aria-label="Wiersze">
   <a href="/wiersze/">Do tomiku</a>
 </nav>
-<script type="module" src="/wiersze/reader.js"></script>`,
+<script type="module" src="/wiersze/${assets.reader}"></script>`,
   );
 }
 
@@ -239,6 +244,26 @@ function bundleFonts(output) {
   copyFileSync(join(fonts, "LICENSE"), join(output, "font-LICENSE.txt"));
 }
 
+function versionAssets(output) {
+  // Retain original filenames for cached pages. Hash the final, browser-facing bytes.
+  function asset(file, imports = []) {
+    let text = readFileSync(join(output, file), "utf8");
+    for (const [source, target] of imports) {
+      text = text.replaceAll(`"./${source}"`, `"./${target}"`);
+    }
+    const ext = extname(file);
+    const id = hash("sha256", text).slice(0, 16);
+    const name = `${file.slice(0, -ext.length)}.${id}${ext}`;
+    writeFileSync(join(output, name), text);
+    return name;
+  }
+
+  const style = asset("style.css");
+  const urls = asset("urls.js");
+  const reader = asset("reader.js", [["urls.js", urls]]);
+  return { style, reader };
+}
+
 export function build(
   source = "poems",
   output = "dist/wiersze",
@@ -259,6 +284,12 @@ export function build(
     join(output, "style.css"),
     `:root { --verse-width: ${width}rem; }\n`,
   );
+  const urls = poems.map((poem) => poem.url);
+  writeFileSync(
+    join(output, "urls.js"),
+    `export default ${JSON.stringify(urls)}\n`,
+  );
+  const assets = versionAssets(output);
   for (const license of ["LICENSE-CODE.md", "LICENSE-CONTENT.md"]) {
     copyFileSync(join(import.meta.dirname, license), join(output, license));
   }
@@ -270,22 +301,16 @@ export function build(
   }
 
   for (const poem of poems) {
-    writePage(poem.slug, reader(poem));
+    writePage(poem.slug, reader(assets, poem));
     const date = fullDate.format(new Date(poem.date));
     writeFileSync(
       join(output, poem.slug, "preview.png"),
       previewCard(poem.title, poem.excerpt, date),
     );
   }
-  writeFileSync(join(output, "index.html"), reader(poems.at(-1), true));
-  writeFileSync(join(output, "404.html"), missingPoem());
-  writePage("wszystkie", contents(poems.toReversed()));
-
-  const urls = poems.map((poem) => poem.url);
-  writeFileSync(
-    join(output, "urls.js"),
-    `export default ${JSON.stringify(urls)}\n`,
-  );
+  writeFileSync(join(output, "index.html"), reader(assets, poems.at(-1), true));
+  writeFileSync(join(output, "404.html"), missingPoem(assets));
+  writePage("wszystkie", contents(assets, poems.toReversed()));
 }
 
 if (import.meta.main) build();
