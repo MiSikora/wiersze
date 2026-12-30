@@ -215,7 +215,10 @@ ${sections.join("\n")}
   );
 }
 
-function copyFonts(output) {
+function bundleFonts(output) {
+  // Ship Latin and Polish glyphs with the stylesheet to avoid two layout shifts.
+  const stylesheet = join(output, "style.css");
+  let css = readFileSync(stylesheet, "utf8");
   const fonts = join(
     import.meta.dirname,
     "node_modules/@fontsource/source-serif-4",
@@ -223,12 +226,16 @@ function copyFonts(output) {
   for (const subset of ["latin", "latin-ext"]) {
     for (const style of ["normal", "italic"]) {
       const file = `source-serif-4-${subset}-400-${style}.woff2`;
-      copyFileSync(
-        join(fonts, "files", file),
-        join(output, `${subset}-${style}.woff2`),
+      const source = join(fonts, "files", file);
+      const name = `${subset}-${style}.woff2`;
+      copyFileSync(source, join(output, name));
+      css = css.replace(
+        `/wiersze/${name}`,
+        `data:font/woff2;base64,${readFileSync(source, "base64")}`,
       );
     }
   }
+  writeFileSync(stylesheet, css);
   copyFileSync(join(fonts, "LICENSE"), join(output, "font-LICENSE.txt"));
 }
 
@@ -246,7 +253,7 @@ export function build(
 
   rmSync(output, { recursive: true, force: true });
   cpSync(join(import.meta.dirname, "public"), output, { recursive: true });
-  copyFonts(output);
+  bundleFonts(output);
   const width = columnWidth(poems.flatMap((poem) => poem.lines));
   appendFileSync(
     join(output, "style.css"),
