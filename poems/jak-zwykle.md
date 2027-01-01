@@ -4,19 +4,19 @@ date: 2027-01-01
 ---
 
 Banalna jest miłość, banalne rozstanie.
-„Na zawsze” jak zwykle w planach zostanie.
+„Na zawsze” jak zwykle gdzieś w planach zostanie.
 
-Gdy byłem malutki, chowałem swe smutki.
-Co działo się w domu — ni słowa nikomu.
-I tak od małego, bez zająknienia,
-recytowałem tabliczkę milczenia.
+Gdy byłem malutki musiałem kryć smutki.
+Co działo się w domu ni słowa nikomu.
+I tak od dzieciństwa bez cienia wzruszenia
+klepałem na pamięć tabliczkę milczenia.
 
-Dziś smutków nie chowam, ustawiam do zdjęcia,
-a one jak zwykle nie mają pojęcia,
-że kiedy je proszę o uśmiech choć mały,
-chcę tylko, by mi go na chwilę oddały.
+Dziś smutków nie chowam — ustawiam do zdjęcia.
+A one jak zwykle nie mają pojęcia,
+że kiedy je proszę o uśmiech nieśmiały,
+to chcę, by go tylko na chwilę oddały.
 
-I dalej mi mówią, że to są banały.
+A ludzie wciąż mówią, że są to banały.
 
 A ja już tak duży,
 a ciągle tak mały.
